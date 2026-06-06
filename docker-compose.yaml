@@ -1,0 +1,59 @@
+version: "3.8"
+
+networks:
+  frontend:
+  backend:
+
+volumes:
+  mysql_data:
+
+services:
+
+  nginx:
+    image: nginx:1.27
+    container_name: lemp-nginx
+    ports:
+      - "4001:80"
+    volumes:
+      - ./html:/var/www/html
+      - ./nginx/conf.d:/etc/nginx/conf.d
+    depends_on:
+      - php
+    networks:
+      - frontend
+      - backend
+
+  php:
+    image: php:8.2-fpm
+    container_name: lemp-php
+    volumes:
+      - ./html:/var/www/html
+    networks:
+      - backend
+
+  mysql:
+    image: mysql:8.0
+    container_name: lemp-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - backend
+
+  phpmyadmin:
+    image: phpmyadmin:5.2
+    container_name: lemp-phpmyadmin
+    restart: unless-stopped
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+      PMA_ARBITRARY: 1
+    ports:
+      - "6001:80"
+    depends_on:
+      - mysql
+    networks:
+      - backend
